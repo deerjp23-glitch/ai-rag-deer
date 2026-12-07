@@ -1,0 +1,17 @@
+# 统一编辑器行为；本项目以 Prettier 为准，这里只兜住 Prettier 管不到的部分。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+# 中文 Markdown 的硬换行两个空格是语义，删了会改变渲染
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab

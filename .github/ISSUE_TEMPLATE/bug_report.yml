@@ -1,0 +1,61 @@
+name: Bug 报告
+description: 报告一个可复现的问题
+title: '[bug] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先搜索已有 issue。
+        安全问题**不要**在这里提，见 [SECURITY.md](../SECURITY.md)。
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 实际发生了什么，期望是什么
+      placeholder: 导入 PDF 后进度停在 50%，文档库里显示"解析中"不再变化。
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 #/library
+        2. 拖入 sample.pdf（3 页，含表格）
+        3. 等待约 10 秒
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: 浏览器与版本；是否启用 WebGPU；若本地构建，附 Node 版本
+      placeholder: Chrome 141 / WebGPU 开启 / Node 26.14.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 生成端模式
+      description: 与生成无关的问题选"未涉及"
+      options:
+        - replay
+        - byok
+        - server
+        - 未涉及
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台输出
+      description: 浏览器 DevTools Console 的报错，粘原文即可
+      render: shell
+    validations:
+      required: false

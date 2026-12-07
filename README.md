@@ -79,3 +79,9 @@ GitHub Pages（见 `.github/workflows/deploy.yml`）：
 - 分支 `task/T##-slug`，一个任务一个提交，合并前 `pnpm test && pnpm build` 双绿。
 - 依赖只在 T00 一次性装齐并写入 `pnpm-lock.yaml`；后续任务不改 `package.json`。
 - `domain/types.ts`、`domain/ports.ts`、`vitest.config.ts` 是共享契约，变更需回编排窗口。
+
+## 许可与贡献
+
+- 代码以 [MIT](./LICENSE) 许可发布。
+- 发现安全问题请**不要开公开 issue**，走 [SECURITY.md](./SECURITY.md)（私有漏洞报告）。
+- 想提 PR：先读 [CONTRIBUTING.md](./CONTRIBUTING.md)，入口是 [AGENTS.md](./AGENTS.md)。
