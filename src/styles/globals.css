@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* T00 只放最小基础样式；语义色 token 与组件层由 T16 在此文件扩展。 */
+@layer base {
+  :root {
+    --lm-bg: #0f172a;
+    --lm-fg: #e2e8f0;
+    --lm-accent: #22d3ee;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--lm-bg);
+    color: var(--lm-fg);
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      'PingFang SC',
+      'Microsoft YaHei',
+      sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  code,
+  pre {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}

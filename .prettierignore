@@ -1,0 +1,18 @@
+# 构建产物与依赖
+dist/
+coverage/
+node_modules/
+.tools/
+.pnpm-store/
+pnpm-lock.yaml
+
+# 设计契约按原文保留，不做格式化
+01-*.md
+02-*.md
+docs/
+
+# 生成物 / 第三方
+public/
+playwright-report/
+test-results/
+*.min.js
