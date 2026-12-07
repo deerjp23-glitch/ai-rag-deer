@@ -19,3 +19,21 @@
   - 本机 pnpm 只存在于 `.tools/`，不在 PATH：脚本内**不要**嵌套调用 `pnpm`（`build` 直接调 `tsc`/`vite`；`playwright.config.ts` 的 webServer 用 `npm run dev`）
   - `.pnpm-store/` 是 pnpm 在本项目落下的本地 store（约 572MB），已 git/prettier/eslint 三处忽略
 - 给编排窗口的一句话：可以合并
+
+## T01 · 契约层 — 2026-12-07 15:44
+
+- 状态：完成
+- 改动文件：`src/domain/types.ts`、`src/domain/ports.ts`、`src/domain/answer/egress.ts`、`src/domain/answer/egress.test.ts`、`src/domain/layering.test.ts`、`vitest.config.ts`、`vitest.setup.ts`、`package.json`/`pnpm-lock.yaml`（jsdom 31 → 26）、`02-任务拆分与目录结构.md` §2.1（补记支撑类型）
+- 验收输出：
+  - `$PNPM test` → `Test Files 2 passed (2) · Tests 10 passed (10)`（domain project）
+  - 守卫自查：`src/domain/__guard_probe.ts` 写 `document.title` → R2 变红并定位 `__guard_probe.ts:1`；`src/components/__guard_probe.ts` 写 `kind === 'proxy'` → R6 变红；删除后双绿
+  - ui project 冒烟（临时用例，未提交）：jsdom + `@testing-library/jest-dom` + React 19 `render` 通过
+  - `$PNPM typecheck`、`$PNPM lint`、`$PNPM format:check` 干净；`$PNPM build` 通过
+- 与 §2 签名的偏差：
+  - 为让端口可编译，补了 `ParsedBlock`/`ParsedDoc`/`ChatMsg`/`ChatRequest`/`LLMEvent`/`RetrieveOptions`/`RetrieveResult`（均为 01 已定义的类型），并明确 01 未给形状的 `SecretPort`（同步 `get/set/remove`）—— 已写回 02 §2.1，未新增领域能力
+- 遗留 / 下一步：
+  - T20 直接渲染 `describeEgress().items` 的中文文案：`问题文本`、`检索片段（约 3000 token）`；byok 与 server 出网内容一致，差别只在转发路径
+  - R6 扫描的是 `src/{pages,components,usecases,stores}`，这些目录当前未建立 → 空集通过，T16/T17 起自动生效
+  - `jsdom@31` 在 Node 20 下触发 `ERR_REQUIRE_ESM`（`html-encoding-sniffer → @exodus/bytes`），已锁 `jsdom ^26.1.0`
+  - `layering.test.ts` 用 `import.meta.glob('/src/**/*.{ts,tsx}', { query: '?raw' })` + TypeScript AST，后续新任务无需改守卫
+- 给编排窗口的一句话：可以合并
