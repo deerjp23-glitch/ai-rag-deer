@@ -9,6 +9,9 @@
 
 ## 快速开始
 
+需要 **Node 26 LTS**：`.node-version` 锁定 `26.14.0`（用 nvm / fnm 自动切换，或从 nodejs.org 安装）。
+不要用 Node 20 —— jsdom 31 依赖的 `require(ESM)` 在 Node 22.12 以下不可用。
+
 本机 `corepack` 不可用（`Cannot find matching keyid`），pnpm 走项目内本地安装，不动全局：
 
 ```bash
@@ -19,7 +22,7 @@ $PNPM install
 $PNPM dev          # http://127.0.0.1:5173/#/
 ```
 
-Node ≥ 20.14。pnpm 版本锁定在 `package.json` 的 `packageManager` 字段（10.7.0）。
+pnpm 版本锁定在 `package.json` 的 `packageManager` 字段（10.7.0）。
 
 ## 常用脚本
 
