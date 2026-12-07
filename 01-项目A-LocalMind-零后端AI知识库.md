@@ -1,3 +1,13 @@
+---
+id: doc-design-01
+title: 项目 A · LocalMind — 零后端 AI 知识库（设计契约）
+status: active
+updated: 2026-12-07
+version: v1.1
+tags: [design, contract, adr, acceptance, data-model]
+authority: 1
+---
+
 # 项目 A · LocalMind — 零后端 AI 知识库
 
 > **开发设计文档 v1.1** ｜ 2026-12 ｜ 目标读者：你自己（开发者） + 面试官（架构说明）

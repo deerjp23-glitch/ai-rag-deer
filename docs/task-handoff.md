@@ -1,3 +1,12 @@
+---
+id: doc-handoff
+title: 任务交接记录
+status: history
+updated: 2026-12-07
+tags: [history, handoff]
+note: 只 append；这不是现状，现状见 status.md
+---
+
 # 任务交接记录
 
 > 只 append，不改旧条目。模板见 `02-任务拆分与目录结构.md` §5。
@@ -55,4 +64,28 @@
 - 遗留 / 下一步：
   - 本机已开着的旧终端需要 `hash -r` 或重开才能拿到 Node 26；CI 首次跑 Node 26 时观察 `pnpm/action-setup` 缓存
   - 旧 `.tools/node*` 副本已删除，避免与系统 Node 重复占用
+- 给编排窗口的一句话：可以合并
+
+## 编排 · 接手层与三处修正 — 2026-12-07 19:45
+
+- 状态：完成（并入上一窗口未提交的两个新文档）
+- 背景：仓库从 3 万 token 往 10 万 token 走，没有"入口文件"，换 AI 只能从 01 第一行读起；且上一窗口新增的两篇口径文档有 1 处事实错误、3 条验收没回填任务卡。
+- 改动：
+  - 新增 `AGENTS.md`（根目录）：权威顺序、开工必知 5 条、命令、R1/R2/R5/R6 红线、文档纪律
+  - 新增 `docs/status.md`：覆盖式现状板（里程碑、已知问题 P1–P7、契约缺口 G1–G5、环境事实）
+  - 新增 `docs/glossary.md`：25 条术语，一条一句
+  - 5 份 md 加 YAML front matter（`id/title/status/updated/tags/authority`），`status: active|history` 供后续检索过滤
+  - 修正 `docs/索引成本口径.md`：「1 万 chunk ≤ 90s（本项目实测口径）」→「目标口径，M2 验收项，尚未实测」
+  - 回填 02 §3 三条验收：T15 重导单篇只 embed 本篇；T19 空态写三条重建触发条件；T23 幂等改为「ID 集合一致 + top10 结果集一致」
+  - 修正 `docs/索引成本口径.md` §7 标题（「不新增任务」与「改了三条验收」不能同时成立）
+  - README「文档」表补 AGENTS / status / glossary 三行
+- 验收输出：
+  - `$PNPM format:check` 干净（新增文件与改过的表格均通过 Prettier）
+  - 结构校验：全部 md 代码块成对闭合、表格列数 0 错位
+  - `$PNPM test` / `$PNPM build` 未受影响（本轮未动代码）
+- 与 §2 签名的偏差：无（未动 `src/`）
+- 遗留 / 下一步：
+  - **P1–P7 均未修**，逐条在 `docs/status.md` §3，按优先级在 T02 开工前处理 P1–P4
+  - ADR 拆分（01 §5.4 的 8 条 → `docs/adr/`）**暂缓**：会改动 01 结构，等 01 下次有实质修订时一起做
+  - 02 §3 的 T15/T19/T23 行因补验收变长，Prettier 重新对齐过，行号会漂移；引用任务请用任务号不要用行号
 - 给编排窗口的一句话：可以合并
