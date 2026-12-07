@@ -109,3 +109,17 @@ note: 只 append；这不是现状，现状见 status.md
   - Node 下限于 `package.json` 的 `engines` 与三份文档并存（4 处），存在漂移风险；下次改 Node 版本时**先看 jsdom 的 engines，再单向同步到这 4 处**
   - `brew` 未参与：本机 Homebrew 3.6.11（2022 年）、`homebrew-core` 无 git repo，装新 formula 大概率失败；且 `/opt/homebrew` 在沙箱外需提权。**验证 Node 版本请继续用 `npx node@<major>`**
 - 给编排窗口的一句话：可以合并
+
+## 编排 · brew 复查（结论：不装） — 2026-12-07 21:25
+
+- 状态：完成（决定不执行安装）
+- 背景：用户升级了 Homebrew（现 7.0.19），要求复查「brew 能否装 Node 解决 P6」。
+- 复查结果（修正前一条交接单里已过时的描述）：
+  - brew 7.0.19 可运行，但直接调用会挂 `Errno::EPERM - ~/Library/Caches/Homebrew/bootsnap`（沙箱禁写 workspace 外）；加 `HOMEBREW_NO_BOOTSNAP=1` 后**只读命令**（`brew info` / `brew search`）正常
+  - `node@22` = 22.23.5，**keg-only 且已 deprecated**（EOL 2027-04-30）；`node@24` = 24.23.0 keg-only；主 formula `node` = 26.14.0（非 keg-only，与 `.node-version` 同版本）
+  - 本机 Cellar 为空（0 个 formula），装任一 node 需从零拉 11 个运行时依赖（含 build deps 24 个），约 150–250MB
+  - 安装需要一次全盘权限（写 `/opt/homebrew/Cellar`）
+- 决定：**不装**。P6 的结论（下限由 `jsdom@31` 的 engines 决定）已用 `npx node@22` 在 22.23.5 上实测确认，安装第二份 Node 不带来新信息。
+- 已同步：`docs/status.md` §5「环境事实」写明「验证 Node 版本用 `npx node@<major>`，不要装第二份」，并记下 brew 的 bootsnap/Cellar/deprecated 三项事实。
+- 遗留 / 下一步：若将来真需要 brew 托管的 Node，正确顺序是「先删 `/opt/homebrew/bin/{node,npm,npx}` 三个手搓软链 → `brew install node`（26.14.0）」，而不是装 node@22。
+- 给编排窗口的一句话：可以合并

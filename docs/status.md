@@ -58,6 +58,7 @@ tags: [status, entry]
 - **corepack 0.28.1 已坏**（`Cannot find matching keyid`），不要用 `corepack enable`；pnpm 走 `.tools/` 本地安装。
 - pnpm store 在仓库内（`.pnpm-store/`，已忽略），换机器重新生成即可。
 - `/opt/homebrew/bin/node` 是指向 `~/.local/opt/node/bin/node` 的软链——**`brew upgrade node` 会覆盖它**，届时按 `.node-version` 重装。
+- **验证 Node 版本用 `npx node@<major>`**（1 分钟、零系统改动），不要为此装第二份 Node。brew 已是 7.0.19，但只读命令需 `HOMEBREW_NO_BOOTSNAP=1`（沙箱禁写 `~/Library/Caches/Homebrew`）；其 Cellar 为空，装 `node@22` 要连带 11 个运行时依赖且该 formula 已 deprecated（EOL 2027-04）。**2026-12-07 决定不装**。
 - 真实浏览器验证用系统 Chrome：Playwright `channel: 'chrome'`，不下载额外浏览器。
 
 ## 6. 验证命令
