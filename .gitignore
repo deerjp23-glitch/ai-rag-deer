@@ -1,11 +1,14 @@
 # 依赖与构建产物
 node_modules/
 .tools/
+.pnpm-store/
 dist/
 coverage/
 playwright-report/
 test-results/
 *.tsbuildinfo
+.vite/
+node_modules/.tmp/
 
 # 模型与生成物（体积大 / 可重跑生成）
 public/models/

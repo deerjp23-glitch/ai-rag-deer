@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LocalMind">
+  <rect width="64" height="64" rx="14" fill="#0f172a" />
+  <path
+    d="M18 44V20h7v17h12v7H18z"
+    fill="#22d3ee"
+  />
+  <circle cx="45" cy="24" r="5" fill="#22d3ee" opacity="0.7" />
+</svg>
