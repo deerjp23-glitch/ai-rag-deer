@@ -37,3 +37,22 @@
   - `jsdom@31` 在 Node 20 下触发 `ERR_REQUIRE_ESM`（`html-encoding-sniffer → @exodus/bytes`），已锁 `jsdom ^26.1.0`
   - `layering.test.ts` 用 `import.meta.glob('/src/**/*.{ts,tsx}', { query: '?raw' })` + TypeScript AST，后续新任务无需改守卫
 - 给编排窗口的一句话：可以合并
+
+## 环境升级 · Node 26 LTS + 解除 jsdom 锁定 — 2026-12-07 16:50
+
+- 状态：完成
+- 背景：T01 为绕开 jsdom 31 在 Node 20 的 `ERR_REQUIRE_ESM` 临时锁了 jsdom 26；根因是 Node 20 不支持同步 `require(ESM)`（Node 22.12+ 才支持），与 jsdom 本身无关。**T01 交接单里「锁 jsdom ^26.1.0」的说明自本条起失效。**
+- 改动：
+  - Node v20.14.0 → **v26.14.0 LTS (Lithium)**：新增 `.node-version`，`engines.node` → `>=26.0.0`，CI `node-version: 26`
+  - 本机安装：官方 tarball 经 SHASUMS256 校验后解压到 `~/.local/opt/node-v26.14.0-darwin-arm64`，软链 `/opt/homebrew/bin/{node,npm,npx}`（系统 `/usr/local` 为 root 所有、sudo 与 Homebrew 均不可用）；换机器按 `.node-version` 安装即可
+  - `jsdom` 26.1.0 → **31.0.1**；`@types/node` 22 → **26**
+  - README「快速开始」与 02 §0.1 工具链表同步
+- 验收输出：
+  - `node -v` → `v26.14.0`；`which node` → `/opt/homebrew/bin/node`
+  - `$PNPM install --frozen-lockfile`、`$PNPM exec tsc --noEmit`、`$PNPM build`、`$PNPM test` 全绿
+  - ui project 用临时用例验证 jsdom 31 + jest-dom + React 19（Node 26 下通过，用例已删）
+- 与 §2 签名的偏差：无
+- 遗留 / 下一步：
+  - 本机已开着的旧终端需要 `hash -r` 或重开才能拿到 Node 26；CI 首次跑 Node 26 时观察 `pnpm/action-setup` 缓存
+  - 旧 `.tools/node*` 副本已删除，避免与系统 Node 重复占用
+- 给编排窗口的一句话：可以合并
