@@ -9,8 +9,9 @@
 
 ## 快速开始
 
-需要 **Node 26 LTS**：`.node-version` 锁定 `26.14.0`（用 nvm / fnm 自动切换，或从 nodejs.org 安装）。
-不要用 Node 20 —— jsdom 31 依赖的 `require(ESM)` 在 Node 22.12 以下不可用。
+推荐 **Node 26 LTS**：`.node-version` 锁定 `26.14.0`（用 nvm / fnm 自动切换，或从 nodejs.org 安装）。
+
+下限不是 26：`jsdom@31` 自己声明 `engines: ^22.22.2 || ^24.15.0 || >=26.0.0`，所以 Node 22.22.2+ 与 24.15+ 也能用（**实测 22.23.5** 下 `test` / `build` 全绿）。Node 20、以及 22.22.1 及以下会被 jsdom 挡掉。
 
 本机 `corepack` 不可用（`Cannot find matching keyid`），pnpm 走项目内本地安装，不动全局：
 

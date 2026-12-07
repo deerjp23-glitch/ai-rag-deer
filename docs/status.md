@@ -30,8 +30,9 @@ tags: [status, entry]
 | T01 | `types.ts` / `ports.ts` / `egress.ts` + 双 project vitest + R2/R6 AST 守卫 | 10 tests 全绿；守卫正控制可抓 `globalThis.window`；ui project jsdom+React19 冒烟通过 |
 | 环境 | Node 20 → 26.14.0 LTS（`.node-version`）；jsdom 26 → 31 | `install --frozen-lockfile` / `tsc` / `build` / `test` 全绿 |
 | 文档 | 01 v1.1（54h，`BrowserRouter`→`HashRouter` 定案）；02 v1.0（26 任务）；idx 迭代手册与成本口径；本状态板 + AGENTS.md + 术语表 | 结构校验：代码块全闭合、表格 0 错位 |
+| P6 · Node 下限 | `engines` 由 `>=26` 改为 `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0`（照抄 `jsdom@31` 的 engines）；README / AGENTS / 02 §0.1 三处同步 | `npx node@22`（22.23.5）下 vitest 10/10、tsc ×2、vite build 全绿；jsdom `require(ESM)` 实跑通过 |
 
-## 3. 已知问题（未修，按优先级）
+## 3. 已知问题（未修，按优先级；P6 已修，见 §2）
 
 | # | 问题 | 影响 | 修法 | 预估 |
 |---|---|---|---|---|
@@ -40,7 +41,6 @@ tags: [status, entry]
 | P3 | **ui project 的 include 漏 `src/*.test.tsx`** | 放根下的测试静默不执行（已实测：`src/routes.test.tsx` 未被收集） | include 补 `src/*.test.{ts,tsx}` | ~2 min |
 | P4 | 6 条路由无回归测试 | 布局一改，路由挂了没人知道 | 加 `src/routes.test.tsx`（MemoryRouter） | ~12 min |
 | P5 | `describeEgress` 把中文文案放进 L3 | 改文案要动领域层 + 测试 | 改为语义 key，文案归 T20 | ~25 min |
-| P6 | `engines.node` 写成 `>=26`，实际下限是 22.12 | 挡掉 Node 22/24 环境；语义错误 | 放宽到 `>=22.12`，`.node-version` 仍锁 26.14.0 | 1 min（但「22.12 够用」未实测） |
 | P7 | `.pnpm-store` 586MB 落在仓库根 | `git clean -xdf` 会连带删除；备份拖走 586MB | 挪到 `.tools/pnpm-store`，需重装一次 | 20–30 min，**挂账到下次重装** |
 
 ## 4. 已知契约缺口（等对应任务开工时提变更，不提前补）

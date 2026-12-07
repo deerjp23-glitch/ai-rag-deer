@@ -89,3 +89,23 @@ note: 只 append；这不是现状，现状见 status.md
   - ADR 拆分（01 §5.4 的 8 条 → `docs/adr/`）**暂缓**：会改动 01 结构，等 01 下次有实质修订时一起做
   - 02 §3 的 T15/T19/T23 行因补验收变长，Prettier 重新对齐过，行号会漂移；引用任务请用任务号不要用行号
 - 给编排窗口的一句话：可以合并
+
+## 编排 · 修 P6（Node 下限） — 2026-12-07 20:00
+
+- 状态：完成
+- 背景：`engines.node` 写成 `>=26.0.0`，实际下限被 `jsdom@31` 决定。上一轮我推断"下限是 22.12（require(ESM)）"**也是错的**——`jsdom@31` 自己的 engines 是 `^22.22.2 || ^24.15.0 || >=26.0.0`。
+- 验证方法（不装第二份 Node、不碰系统目录）：`npx --yes node@22`（22.23.5）直接跑现有产物
+- 验收输出（22.23.5 实测）：
+  - `vitest run` → 10 tests 全绿
+  - `tsc -p tsconfig.json --noEmit` / `tsc -p tsconfig.node.json --noEmit` → 干净
+  - `vite build` → 731ms，产物与 Node 26 一致（265.45 kB / gzip 84.52 kB）
+  - `require('jsdom')` + 构造 JSDOM → 通过（Node 20 上会 `ERR_REQUIRE_ESM`）
+- 改动：
+  - `package.json` `engines.node` → `^22.22.2 || ^24.15.0 || >=26.0.0`（照抄 jsdom，避免再猜）
+  - README / AGENTS.md / 02 §0.1 三处同步；`.node-version` 仍锁 `26.14.0`（推荐版本不变，只是不再强制）
+  - `docs/status.md`：P6 移出「未修」，记进「已交付」
+- 与 §2 签名的偏差：无
+- 遗留 / 下一步：
+  - Node 下限于 `package.json` 的 `engines` 与三份文档并存（4 处），存在漂移风险；下次改 Node 版本时**先看 jsdom 的 engines，再单向同步到这 4 处**
+  - `brew` 未参与：本机 Homebrew 3.6.11（2022 年）、`homebrew-core` 无 git repo，装新 formula 大概率失败；且 `/opt/homebrew` 在沙箱外需提权。**验证 Node 版本请继续用 `npx node@<major>`**
+- 给编排窗口的一句话：可以合并

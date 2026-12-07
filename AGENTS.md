@@ -40,7 +40,7 @@ $PNPM lint          # eslint 9 flat
 $PNPM format:check  # prettier
 ```
 
-Node 版本由 `.node-version` 锁定（26.14.0）。**Node 20 装不了 jsdom 31**（`require(ESM)` 需 22.12+）。
+Node 由 `.node-version` 锁定（26.14.0）。**真正的下限由 `jsdom@31` 决定**：`^22.22.2 || ^24.15.0 || >=26.0.0`（实测 22.23.5 全绿）。Node 20 与 22.22.1 及以下会被挡。
 
 ## 5. 红线（有测试守着的）
 
