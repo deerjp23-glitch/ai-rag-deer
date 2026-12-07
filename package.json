@@ -5,10 +5,10 @@
   "description": "LocalMind — 零后端、本地优先的 AI 知识库：文档解析、混合检索与流式问答全部跑在浏览器里。",
   "license": "MIT",
   "author": "deer",
-  "homepage": "https://deer.github.io/ai-rag-deer/",
+  "homepage": "https://deerjp23-glitch.github.io/ai-rag-deer/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/deer/ai-rag-deer.git"
+    "url": "git+https://github.com/deerjp23-glitch/ai-rag-deer.git"
   },
   "type": "module",
   "packageManager": "pnpm@10.7.0",
