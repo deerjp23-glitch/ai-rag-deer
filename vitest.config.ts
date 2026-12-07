@@ -29,6 +29,7 @@ export default defineConfig({
           name: 'ui',
           environment: 'jsdom',
           include: [
+            'src/*.test.{ts,tsx}',
             'src/pages/**/*.test.{ts,tsx}',
             'src/components/**/*.test.{ts,tsx}',
             'src/usecases/**/*.test.{ts,tsx}',

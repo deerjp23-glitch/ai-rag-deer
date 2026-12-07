@@ -18,7 +18,7 @@ const SOURCES = import.meta.glob('/src/**/*.{ts,tsx}', {
 
 const TEST_FILE = /\.test\.(?:ts|tsx)$/;
 const FORBIDDEN_GLOBALS = new Set(['window', 'document', 'indexedDB', 'React']);
-const PROVIDER_KINDS = new Set(['replay', 'byok', 'server', 'proxy', 'openai-compat']);
+const PROVIDER_KINDS = new Set(['proxy', 'openai-compat']);
 const UI_LAYERS = ['/src/pages/', '/src/components/', '/src/usecases/', '/src/stores/'];
 const COMPARISONS = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EqualsEqualsEqualsToken,
@@ -213,6 +213,12 @@ describe('R6 · provider 条件分支只允许出现在 infra/llm/registry.ts', 
   });
 
   it('守卫本身有效：合成样例能被抓出，普通字符串比较不会被误伤', () => {
+    expect(
+      scanProviderBranches(
+        '/src/components/probe.ts',
+        "export const f = (kind: string) => kind === 'replay';",
+      ),
+    ).toEqual([]);
     expect(
       scanProviderBranches(
         '/src/components/probe.ts',

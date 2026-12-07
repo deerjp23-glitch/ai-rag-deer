@@ -664,6 +664,7 @@ export type AnswerMode =
 
 /** 声明"这种模式下什么会离开本机" —— 供设置页确认弹窗与顶部徽标直接消费 */
 export function describeEgress(mode: AnswerMode): { leaves: boolean; items: string[] };
+// items 使用稳定语义键（如 `question` / `retrieved_context`）；中文文案归表现层。
 ```
 
 | 形态 | 请求路径 | 离开本机的内容 | 需要网络 | 定位 |

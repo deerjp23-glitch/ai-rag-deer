@@ -8,11 +8,11 @@ describe('describeEgress', () => {
     expect(describeEgress({ kind: 'replay' })).toEqual({ leaves: false, items: [] });
   });
 
-  it('byok 模式声明「问题 + 检索片段」会离开本机', () => {
+  it('byok 模式声明问题和检索片段会离开本机', () => {
     const egress = describeEgress({ kind: 'byok', profileId: 'deepseek-chat' });
 
     expect(egress.leaves).toBe(true);
-    expect(egress.items).toEqual(['问题文本', '检索片段（约 3000 token）']);
+    expect(egress.items).toEqual(['question', 'retrieved_context']);
   });
 
   it('server 模式出网内容与 byok 一致（差别在转发路径，不在内容）', () => {
@@ -33,7 +33,7 @@ describe('describeEgress', () => {
     expect(describeEgress({ kind: 'byok', profileId: 'a' }).items).toHaveLength(2);
   });
 
-  it('出网项均为可直接渲染的非空字符串', () => {
+  it('出网项均为非空语义键', () => {
     const modes: AnswerMode[] = [
       { kind: 'byok', profileId: 'a' },
       { kind: 'server', profileId: 'b', endpoint: 'https://e' },

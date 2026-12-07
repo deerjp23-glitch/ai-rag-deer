@@ -165,6 +165,7 @@ export type AnswerMode =
 /** 声明「这种模式下什么会离开本机」—— 供设置页确认弹窗与顶部徽标直接消费。 */
 export interface Egress {
   leaves: boolean;
+  /** 稳定语义键（如 question / retrieved_context）；文案归表现层。 */
   items: string[];
 }
 
