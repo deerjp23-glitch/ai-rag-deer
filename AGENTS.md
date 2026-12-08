@@ -34,6 +34,7 @@ LocalMind：把文档拖进浏览器，本地解析、本地向量化、本地�
 NPM_CONFIG_CACHE=/tmp/npmcache npm i --prefix ./.tools pnpm@10.7.0 --no-audit --no-fund
 PNPM=./.tools/node_modules/.bin/pnpm
 
+$PNPM assets       # 下载同源 embedding 模型；seed 由 T23 生成
 $PNPM test          # domain(node) + ui(jsdom) 双 project，约 1 秒
 $PNPM build         # tsc ×2 + vite build，约 1 秒
 $PNPM lint          # eslint 9 flat
@@ -53,7 +54,9 @@ Node 由 `.node-version` 锁定（26.14.0）。**真正的下限由 `jsdom@31` �
 
 ## 6. 当前进展
 
-M0 完成（T00 脚手架、T01 契约层）→ **下一步 T02 清洗与切分**。以 [`docs/status.md`](./docs/status.md) 为准。
+M0 完成（T00 脚手架、T01 契约层）→ **下一步 M0.5 MD/TXT MVP（T02 → T09 → T18-MVP）**。以 [`docs/status.md`](./docs/status.md) 为准。
+
+v1 范围裁剪：不做 rerank、离线刷新、BFF 缓存/审计，只在 UI 保留 disabled 入口；见 [`docs/status.md`](./docs/status.md) §1.1。
 
 ## 7. 写文档的 3 条纪律
 

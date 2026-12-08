@@ -25,7 +25,9 @@
     "e2e": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "assets": "tsx scripts/prepare-assets.ts",
+    "assets:check": "tsx scripts/prepare-assets.ts --check"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",

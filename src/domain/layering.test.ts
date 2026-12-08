@@ -20,6 +20,7 @@ const TEST_FILE = /\.test\.(?:ts|tsx)$/;
 const FORBIDDEN_GLOBALS = new Set(['window', 'document', 'indexedDB', 'React']);
 const PROVIDER_KINDS = new Set(['proxy', 'openai-compat']);
 const UI_LAYERS = ['/src/pages/', '/src/components/', '/src/usecases/', '/src/stores/'];
+const L1_LAYERS = ['/src/pages/', '/src/components/', '/src/stores/'];
 const COMPARISONS = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EqualsEqualsEqualsToken,
   ts.SyntaxKind.ExclamationEqualsEqualsToken,
@@ -119,6 +120,36 @@ function isKindAccess(node: ts.Node): boolean {
   return ts.isIdentifier(node) && (node.text === 'kind' || node.text === 'providerId');
 }
 
+/** R1：L1 不得直接 import L4（`infra/`）。 */
+function isInfraModule(moduleName: string): boolean {
+  return moduleName.startsWith('@/infra') || /(^|\/)infra(\/|$)/.test(moduleName);
+}
+
+function scanL1InfraImports(file: string, code: string): string[] {
+  const sf = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, scriptKind(file));
+  const hits: string[] = [];
+
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+      const moduleName = node.moduleSpecifier.text;
+      if (isInfraModule(moduleName)) {
+        hits.push(
+          describeHit(
+            file,
+            sf,
+            node,
+            `L1 不得直接 import L4 "${moduleName}"（应经 usecase/store）`,
+          ),
+        );
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sf);
+  return hits;
+}
+
 function isProviderIdAccess(node: ts.Node): boolean {
   if (ts.isPropertyAccessExpression(node)) return node.name.text === 'providerId';
   return ts.isIdentifier(node) && node.text === 'providerId';
@@ -169,6 +200,36 @@ function scanAll(files: string[], scan: (file: string, code: string) => string[]
   return files.flatMap((file) => scan(file, SOURCES[file] ?? ''));
 }
 
+describe('R1 · L1 不得直接 import L4 infra', () => {
+  const l1Files = filesUnder(L1_LAYERS);
+
+  it('src/{pages,components,stores} 不直接 import infra', () => {
+    const violations = scanAll(l1Files, scanL1InfraImports);
+    expect(violations, violations.join('\n')).toEqual([]);
+  });
+
+  it('守卫本身有效：合成样例能被抓出，组件内部 import 不会被误伤', () => {
+    expect(
+      scanL1InfraImports(
+        '/src/pages/probe.ts',
+        "import { openDb } from '@/infra/storage/idb';\nexport { openDb };",
+      ),
+    ).toHaveLength(1);
+    expect(
+      scanL1InfraImports(
+        '/src/components/probe.ts',
+        "import type { DocRepo } from '../../infra/storage/idb';\nexport type { DocRepo };",
+      ),
+    ).toHaveLength(1);
+    expect(
+      scanL1InfraImports(
+        '/src/components/probe.ts',
+        "import { Button } from '@/components/ui';\nexport { Button };",
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe('R2 · 领域层不得出现 window/document/React/indexedDB', () => {
   const domainFiles = filesUnder(['/src/domain/']);
 
@@ -209,6 +270,14 @@ describe('R6 · provider 条件分支只允许出现在 infra/llm/registry.ts', 
 
   it('src/{pages,components,usecases,stores} 无 provider 判断（目录建好后自动纳入扫描）', () => {
     const violations = scanAll(uiFiles, scanProviderBranches);
+    expect(violations, violations.join('\n')).toEqual([]);
+  });
+
+  it('infra 中除 registry.ts 外不得按 provider 分支', () => {
+    const infraFiles = filesUnder(['/src/infra/']).filter(
+      (file) => !file.endsWith('/llm/registry.ts'),
+    );
+    const violations = scanAll(infraFiles, scanProviderBranches);
     expect(violations, violations.join('\n')).toEqual([]);
   });
 

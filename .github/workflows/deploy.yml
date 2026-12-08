@@ -32,6 +32,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm test
+      # G7：模型同源资产在构建期下载；seed 快照由 T23 生成，缺失时只警告。
+      - run: pnpm assets
       # HashRouter：无需 404.html 兜底；若将来改回 BrowserRouter，在这里加一行复制。
       - run: pnpm build
         env:

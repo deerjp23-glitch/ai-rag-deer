@@ -8,6 +8,8 @@
 > 进度与已知问题见 [`docs/status.md`](./docs/status.md)，任务划分见 [`02-任务拆分与目录结构.md`](./02-任务拆分与目录结构.md)。
 >
 > 在线演示：<https://deerjp23-glitch.github.io/ai-rag-deer/>
+>
+> v1 范围裁剪：不实现 rerank、离线刷新、BFF 缓存/审计，只在 UI 保留 disabled 入口；见 [`docs/status.md`](./docs/status.md) §1.1。
 
 ## 快速开始
 
@@ -22,15 +24,16 @@ pnpm 版本由 `package.json` 的 `packageManager` 字段锁定为 10.7.0。若�
 
 ## 脚本
 
-| 命令             | 说明                                                           |
-| ---------------- | -------------------------------------------------------------- |
-| `pnpm dev`       | 开发服务器，六条 HashRouter 路由                               |
-| `pnpm build`     | 类型检查 + 构建到 `dist/`                                      |
-| `pnpm test`      | Vitest 双 project：`domain`（node）与 `ui`（jsdom）            |
-| `pnpm typecheck` | `tsc --noEmit`，应用与构建脚本两份 tsconfig                    |
-| `pnpm lint`      | ESLint 9 flat config                                           |
-| `pnpm format`    | Prettier 写入                                                  |
-| `pnpm e2e`       | Playwright，`channel: 'chrome'`，用例在 `tests/e2e/`（待交付） |
+| 命令             | 说明                                                             |
+| ---------------- | ---------------------------------------------------------------- |
+| `pnpm dev`       | 开发服务器，六条 HashRouter 路由                                 |
+| `pnpm assets`    | 下载同源 embedding 模型到 `public/models/`；seed 快照由 T23 生成 |
+| `pnpm build`     | 类型检查 + 构建到 `dist/`                                        |
+| `pnpm test`      | Vitest 双 project：`domain`（node）与 `ui`（jsdom）              |
+| `pnpm typecheck` | `tsc --noEmit`，应用与构建脚本两份 tsconfig                      |
+| `pnpm lint`      | ESLint 9 flat config                                             |
+| `pnpm format`    | Prettier 写入                                                    |
+| `pnpm e2e`       | Playwright，`channel: 'chrome'`，用例在 `tests/e2e/`（待交付）   |
 
 ## 项目结构
 

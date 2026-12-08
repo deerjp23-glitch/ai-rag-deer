@@ -2,7 +2,7 @@
 id: doc-rag-playbook
 title: RAG 索引与迭代手册
 status: active
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [decision, interview, enterprise-rag, playbook]
 authority: 4
 note: 决策手册，不产生代码
@@ -127,14 +127,14 @@ chunk 文本 → PG 或 ES（与向量同库）
 2. baseline 已 85%+ → 换大模型不值，把精力放到切分与混合检索。
 3. baseline 只有 50% → **问题几乎一定不在模型**，在切分粒度、清洗质量、或没有 BM25 混合。此时换模型只是把预算换成噪声。
 
-### 3.3 性价比在 rerank，不在 embedding
+### 3.3 性价比在 rerank，不在 embedding（本项目 v1 不实现）
 
 两段式：小 bi-encoder 粗召回 top50（便宜、可全量重算），cross-encoder 只对 top50 精排。
 
 - 精排的收益通常大于把 embedding 从 110M 换到 560M；
 - 成本只增加在**查询侧**，不增加在**索引侧**（不用重算全量向量）。
 
-本项目对应 §7.2：`BM25 ‖ 向量 → RRF → 可选 rerank`，且 rerank 是开关而非默认，正是为了让"开与不开"成为可评测的变量。
+本项目 v1 只做到 §7.2 的 `BM25 ‖ 向量 → RRF`：rerank 不实现，只在设置/评测页保留 disabled 入口；rerank 的“开与不开”留给后续版本作为可评测变量。
 
 ### 3.4 内存账（选型的硬约束）
 
@@ -178,7 +178,7 @@ chunk 文本 → PG 或 ES（与向量同库）
 | 类型 | 判定方法 | 该改哪层 |
 |---|---|---|
 | A 没检索到 | 展开 top50，正确段落不在里面 | 切分 / 清洗 / embedding / 同义词 |
-| B 检索到但没排上来 | top50 有，top5 没有 | rerank / RRF 权重 / topK |
+| B 检索到但没排上来 | top50 有，top5 没有 | RRF 权重 / topK（若后续启用 rerank，再加 rerank） |
 | C 排上来但被丢了 | 进了候选，但没进上下文 blocks | 组装策略（预算、头尾优先） |
 | D 上下文对但答错 | blocks 里有正确材料，答案仍错 | prompt / 生成模型 / 拒答策略 |
 
@@ -186,7 +186,7 @@ chunk 文本 → PG 或 ES（与向量同库）
 
 ### 4.2 一次只动一个变量
 
-- 一个 sprint 只改一类参数：切分 / topK / rerank 开关 / 模型。
+- 一个 sprint 只改一类参数：切分 / topK / RRF 参数 / 模型。
 - 改完跑同一套评测集，与上一版 diff。
 - **跨 embedding 的分数不可比**，UI 必须显式标注"不可比"，而不是悄悄画 ↑↓（§6 已定为规则）。
 
@@ -215,7 +215,7 @@ chunk 文本 → PG 或 ES（与向量同库）
 
 ### 4.5 成本看板
 
-按天看三个数：embedding token、rerank 调用数、生成 token。RAG 的成本结构通常是 `生成 >> rerank >> embedding`，但**全量重建那天会反过来**——那天需要一个单独的预算提醒。
+按天看三个数：embedding token、rerank 调用数（若启用）、生成 token。RAG 的成本结构通常是 `生成 >> rerank >> embedding`，但**全量重建那天会反过来**——那天需要一个单独的预算提醒。
 
 ---
 

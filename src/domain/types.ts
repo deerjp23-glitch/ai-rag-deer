@@ -38,6 +38,8 @@ export interface Chunk {
   text: string;
   /** 父子文档：子用于检索，父用于喂给模型 */
   parentId?: string;
+  /** 父块标记（T02）；父块不参与向量化/BM25，只用于扩展上下文。 */
+  isParent?: boolean;
   page?: number;
   headingPath?: string[];
   tokens: number;
@@ -53,7 +55,7 @@ export interface ScoredChunk {
   chunkId: string;
   docId: string;
   score: number;
-  source: 'vector' | 'bm25' | 'fused' | 'rerank';
+  source: 'vector' | 'bm25' | 'fused';
 }
 
 /** Inspector 直接消费，不二次计算（01 §8.6）。 */
@@ -67,8 +69,18 @@ export interface RecallDetail {
   bm25Rank?: number;
   rrfScore?: number;
   fusedRank: number;
-  rerankScore?: number;
   selected: boolean;
+}
+
+/** 喂给模型的上下文块；父块展开时 `chunkId` 指向父块，`retrievedChunkId` 保留子块。 */
+export interface ContextBlock {
+  index: number;
+  chunkId: string;
+  retrievedChunkId?: string;
+  docId: string;
+  text: string;
+  page?: number;
+  headingPath?: string[];
 }
 
 export interface Citation {
@@ -81,14 +93,41 @@ export interface Citation {
 
 export interface Message {
   id: string;
+  /** 所属会话（G9）；临时消息可为空，持久化消息必须填。 */
+  conversationId?: string;
   role: 'user' | 'assistant';
   content: string;
   status: 'pending' | 'streaming' | 'done' | 'aborted' | 'error';
   citations: Citation[];
   recall?: RecallDetail[];
-  timing?: { rewrite: number; retrieve: number; ttft: number; total: number };
+  timing?: MessageTiming;
   model?: string;
   createdAt: number;
+}
+
+/** 会话：T17 的列表与刷新恢复都以它为单位（G9）。 */
+export interface Conversation {
+  id: string;
+  title: string;
+  messages: Message[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** 检索耗时四段：`RetrieveResult.timing` 与 `MessageTiming.retrieve` 共用（G3）。 */
+export interface RetrieveTiming {
+  embed: number;
+  lexical: number;
+  vector: number;
+  fuse: number;
+}
+
+/** Inspector 的完整耗时：retrieve 直接复用检索端口结果，不再另算（G3）。 */
+export interface MessageTiming {
+  rewrite: number;
+  retrieve: RetrieveTiming;
+  ttft: number;
+  total: number;
 }
 
 /** 换 embedding 时必须能判断「旧索引是否兼容」（01 §8.1 注册表的对齐依据）。 */
@@ -114,7 +153,6 @@ export interface EvalConfig {
     useBM25: boolean;
     rrf: boolean;
     rrfK: number;
-    rerank: 'off' | 'local';
     topK: number;
     candidates: number;
   };
@@ -162,11 +200,25 @@ export type AnswerMode =
   | { kind: 'byok'; profileId: string }
   | { kind: 'server'; profileId: string; endpoint: string };
 
+/** 服务端是否留存内容；未知时必须按“可能留存”提示。 */
+export type EgressRetention = 'none' | 'session' | 'unknown';
+
+/** 请求级出网上下文（G8）：history 是否随请求发送、接收方、是否留存。 */
+export interface EgressContext {
+  includesHistory?: boolean;
+  recipient?: string;
+  retention?: EgressRetention;
+}
+
 /** 声明「这种模式下什么会离开本机」—— 供设置页确认弹窗与顶部徽标直接消费。 */
 export interface Egress {
   leaves: boolean;
-  /** 稳定语义键（如 question / retrieved_context）；文案归表现层。 */
+  /** 稳定语义键（如 question / retrieved_context / conversation_history）；文案归表现层。 */
   items: string[];
+  /** 接收方（provider host 或 BFF endpoint）；replay 为空。 */
+  recipient?: string;
+  /** 'none' | 'session' | 'unknown'；replay 恒为 none。 */
+  retention: EgressRetention;
 }
 
 // ---------------------------------------------------------------------------
@@ -189,6 +241,13 @@ export interface ParsedDoc {
   blocks: ParsedBlock[];
 }
 
+/** ParserPort 的输入：由 L1/L4 把 File 读成 ArrayBuffer，避免把 DOM 类型写进 L3（G4）。 */
+export interface ParserInput {
+  name: string;
+  mime: string;
+  data: ArrayBuffer;
+}
+
 export interface ChatMsg {
   role: 'system' | 'user' | 'assistant';
   content: string;
@@ -201,8 +260,21 @@ export interface ChatRequest {
   stream: true;
 }
 
+/** 设置页的生成参数；T15 把它注入 buildMessages / ChatRequest。 */
+export interface GenerationOptions {
+  temperature: number;
+  maxTokens: number;
+}
+
+/** Replay/服务端可能直接给引用编号；chunkId 由检索层校验后再变 Citation。 */
+export interface LLMCitationRef {
+  index: number;
+  chunkId: string;
+}
+
 export type LLMEvent =
   | { type: 'token'; value: string }
+  | { type: 'citations'; items: LLMCitationRef[] }
   | { type: 'usage'; promptTokens: number; completionTokens: number }
   | { type: 'error'; code: string; message: string }
   | { type: 'done' };
@@ -213,12 +285,11 @@ export interface RetrieveOptions {
   useVector: boolean;
   useBM25: boolean;
   rrfK: number;
-  rerank: 'off' | 'local';
 }
 
 /** Inspector 耗时瀑布的唯一数据源（01 §8.6）。 */
 export interface RetrieveResult {
   hits: ScoredChunk[];
   recall: RecallDetail[];
-  timing: { embed: number; lexical: number; vector: number; fuse: number; rerank: number };
+  timing: RetrieveTiming;
 }
