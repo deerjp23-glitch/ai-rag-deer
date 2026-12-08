@@ -19,7 +19,7 @@ tags: [status, entry]
 |---|---|
 | 里程碑 | **M0 完成**（T00 脚手架、T01 契约层）；下一步 M0.5 MD/TXT MVP |
 | 可运行 | `$PNPM dev` → 6 条 hash 路由桩；`$PNPM build` / `test` / `lint` 全绿 |
-| 下一步 | **M0.5 MVP**：先做 T02 切分 → T09 MD/TXT → 最小文档库预览 |
+| 下一步 | **M0.5 MVP**：T02 已完成，下一步做 T09 MD/TXT → 最小文档库预览 |
 | 关键路径（完整版） | T00 → T01 → T02 → T09 → T10/T11 → T14/T15 → T17 → T19 → T24 |
 
 ### 1.1 本轮范围裁剪（2026-12-08）
@@ -40,6 +40,7 @@ tags: [status, entry]
 |---|---|---|
 | T00 | Vite6 + React19 + TS strict + Tailwind3.4 + HashRouter 6 路由 + CI + Playwright 配置 | build 760ms；main JS 265KB / gzip 84.5KB；真实 Chrome 六路由直达、深链刷新正常、console 0 错误 |
 | T01 | `types.ts` / `ports.ts` / `egress.ts` / `mode.ts` + 双 project vitest + R1/R2/R6 AST 守卫 | 34 tests 全绿；G5 映射、G8 确认、R1/R6 守卫、safe-markdown 单测通过；ui project jsdom+React19 冒烟通过 |
+| T02 | 文本清洗、递归切分、父子块、token估算与切分版本常量 | 40 tests 全绿；父块保留上下文、子块预算受控、快照与双向 parentId 验证通过 |
 | G1–G9 + S1–S7 | 契约、守卫与渲染修复：`ParserInput`、`MessageTiming`/`RetrieveTiming`、`Conversation`/Repos、`rebuild`/`IndexSnapshotPort`、`mode.ts`、`EgressContext`、父子块/改写/citations、R1/R6、`safe-markdown`、资产脚本 | tsc ×2 / 34 tests / eslint / vite build 445ms；gzip 84.47KB；Prettier 通过 |
 | 环境 | Node 20 → 26.14.0 LTS（`.node-version`）；jsdom 26 → 31 | `install --frozen-lockfile` / `tsc` / `build` / `test` 全绿 |
 | 文档 | 01 v1.4（54h，范围裁剪 + G1–G9 + S1–S7）；02 v1.3（26 任务）；idx 迭代手册与成本口径；本状态板 + AGENTS.md + 术语表 | 结构校验：代码块全闭合、表格 0 错位 |
